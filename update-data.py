@@ -39,7 +39,7 @@ def excel_date(n):
 
 DOWNLOAD_TIMEOUT = 60      # seconds per attempt; a stalled socket otherwise waits forever
 DOWNLOAD_ATTEMPTS = 3
-DEPLOY_ATTEMPTS = 3
+DEPLOY_ATTEMPTS = 5
 DEPLOY_TIMEOUT = 600       # seconds per Vercel attempt
 RETRY_PAUSE = 15           # seconds between attempts
 
