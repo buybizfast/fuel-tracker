@@ -45,10 +45,12 @@ RETRY_PAUSE = 15           # seconds between attempts
 
 
 def download(url, dest):
+    # Keep Python's default User-Agent. EIA returns 403 for "Mozilla/5.0" and for
+    # custom names (seen December 2026) but serves the standard one.
     for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
         print(f"  Downloading {url} (attempt {attempt}) ...", flush=True)
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            req = urllib.request.Request(url)
             with urllib.request.urlopen(req, timeout=DOWNLOAD_TIMEOUT) as resp, open(dest, "wb") as f:
                 f.write(resp.read())
             return
@@ -82,7 +84,7 @@ def deploy():
 def fetch_release_dates():
     """Scrape EIA's published release dates. Returns {} if unavailable."""
     try:
-        req = urllib.request.Request(LANDING_URL, headers={"User-Agent": "Mozilla/5.0"})
+        req = urllib.request.Request(LANDING_URL)
         html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
     except Exception as e:
         print(f"  ! Could not fetch release dates ({e}); will record null")
