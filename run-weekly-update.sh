@@ -22,12 +22,22 @@ fi
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S %Z')] $*" >> "$LOG"; }
 
+# Mac notification, at most one per day so repeated failures don't pile up.
+NOTIFIED="$HOME/Library/Logs/fsctracker-last-notified"
+notify_failure() {
+  today=$(date +%F)
+  [ "$(cat "$NOTIFIED" 2>/dev/null)" = "$today" ] && return
+  osascript -e 'display notification "A check failed. It will retry during the Tue/Wed 8:30-10:00 AM Central window. If the site is still old after that, ask Claude to update it." with title "Fuel tracker update failed" sound name "Basso"' >> "$LOG" 2>&1 \
+    && echo "$today" > "$NOTIFIED"
+}
+
 log "=== check start ==="
 
 cd "$PROJECT_DIR" || { log "FAIL: cannot cd to $PROJECT_DIR"; exit 1; }
 
 if ! command -v npx >/dev/null 2>&1; then
   log "FAIL: npx not on PATH ($PATH)"
+  notify_failure
   exit 1
 fi
 
@@ -38,6 +48,7 @@ if [ $status -eq 0 ]; then
   log "=== check finished OK ==="
 else
   log "=== check FAILED (exit $status) ==="
+  notify_failure
 fi
 
 exit $status

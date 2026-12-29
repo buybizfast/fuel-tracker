@@ -25,6 +25,11 @@ GAS_FILE    = "/tmp/pswrgvwall.xls"
 SCRIPT_DIR  = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR    = os.path.join(SCRIPT_DIR, "src", "data")
 
+# Exists from the moment new data is saved until it is live. If a deploy fails or
+# is interrupted, this makes the next check publish again instead of assuming
+# the saved data already reached the site.
+PENDING_FILE = os.path.join(SCRIPT_DIR, ".deploy-pending")
+
 # Charts start here; EIA history runs back to 1994 and we don't need all of it.
 HISTORY_START = "2025-01-01"
 
@@ -250,13 +255,18 @@ def main():
     print(f"  Diesel: {len(diesel)} weeks, latest {diesel[-1]['date']}, US=${diesel[-1]['National']}")
     print(f"  Gas:    {len(gas)} weeks, latest {gas[-1]['date']}, US=${gas[-1]['National']}")
 
-    if ONLY_IF_NEW and current is not None and diesel[-1]["date"] <= current:
+    pending = os.path.exists(PENDING_FILE)
+    if pending:
+        print("  An earlier publish did not finish; publishing again.")
+    if ONLY_IF_NEW and not pending and current is not None and diesel[-1]["date"] <= current:
         print(f"\nNo new EIA data (site already has week of {current}). Nothing saved or deployed.")
         return
 
     stamp = now.isoformat(timespec="seconds").replace("+00:00", "Z")
 
     print("\n4. Saving data files...")
+    with open(PENDING_FILE, "w") as f:
+        f.write(stamp + "\n")
     save({
         "source": "U.S. EIA Weekly Retail On-Highway Diesel Prices",
         "url": LANDING_URL,
@@ -291,6 +301,7 @@ def main():
 
     print("\n5. Deploying to Vercel...")
     if deploy():
+        os.remove(PENDING_FILE)
         print(f"\nDone. Site updated at https://www.fsctracker.com")
         print("\n6. Saving data to GitHub...")
         if not push_to_github(diesel[-1]["date"]):
