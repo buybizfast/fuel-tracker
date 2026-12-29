@@ -5,24 +5,24 @@
     "series": "Weekly U.S. No 2 Diesel Retail Prices (Dollars per Gallon)",
     "source_url": "https://www.eia.gov/petroleum/gasdiesel/",
     "workbook_url": "https://www.eia.gov/petroleum/gasdiesel/xls/psw18vwall.xls",
-    "observation_date": "2026-12-21",
-    "release_date": "2026-12-22",
-    "next_release_date": "2026-12-29",
-    "refreshed_at": "2026-12-23T23:56:34Z"
+    "observation_date": "2026-12-28",
+    "release_date": "2026-12-29",
+    "next_release_date": "2027-01-05",
+    "refreshed_at": "2026-12-29T15:00:05Z"
   },
   "latest": {
-    "date": "2026-12-21",
-    "National": 4.786,
-    "East Coast": 4.955,
-    "New England": 5.404,
-    "Central Atlantic": 5.469,
-    "Lower Atlantic": 4.718,
-    "Midwest": 4.603,
-    "Gulf Coast": 4.438,
-    "Rocky Mountain": 4.695,
-    "West Coast": 5.68,
-    "California": 6.293,
-    "West Coast Ex-CA": 5.15
+    "date": "2026-12-28",
+    "National": 4.708,
+    "East Coast": 4.883,
+    "New England": 5.373,
+    "Central Atlantic": 5.398,
+    "Lower Atlantic": 4.641,
+    "Midwest": 4.503,
+    "Gulf Coast": 4.379,
+    "Rocky Mountain": 4.537,
+    "West Coast": 5.636,
+    "California": 6.306,
+    "West Coast Ex-CA": 5.055
   },
   "history": [
     {
@@ -1466,6 +1466,20 @@
       "West Coast": 5.68,
       "California": 6.293,
       "West Coast Ex-CA": 5.15
+    },
+    {
+      "date": "2026-12-28",
+      "National": 4.708,
+      "East Coast": 4.883,
+      "New England": 5.373,
+      "Central Atlantic": 5.398,
+      "Lower Atlantic": 4.641,
+      "Midwest": 4.503,
+      "Gulf Coast": 4.379,
+      "Rocky Mountain": 4.537,
+      "West Coast": 5.636,
+      "California": 6.306,
+      "West Coast Ex-CA": 5.055
     }
   ]
 }
