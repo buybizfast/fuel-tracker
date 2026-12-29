@@ -3,7 +3,7 @@
 EIA Fuel Data Updater
 ---------------------
 Downloads the weekly EIA retail price workbooks, parses them, records
-freshness metadata, and redeploys to Vercel.
+freshness metadata, redeploys to Vercel, and pushes the data to GitHub.
 
 Safety: the JSON files are only overwritten once the freshly parsed data
 passes validation. A failed download, a malformed workbook, or data that
@@ -41,6 +41,8 @@ DOWNLOAD_TIMEOUT = 60      # seconds per attempt; a stalled socket otherwise wai
 DOWNLOAD_ATTEMPTS = 3
 DEPLOY_ATTEMPTS = 5
 DEPLOY_TIMEOUT = 600       # seconds per Vercel attempt
+PUSH_ATTEMPTS = 3
+GIT_TIMEOUT = 60           # seconds per git command
 RETRY_PAUSE = 15           # seconds between attempts
 
 
@@ -77,6 +79,47 @@ def deploy():
         except subprocess.TimeoutExpired:
             print(f"  ! deploy timed out after {DEPLOY_TIMEOUT}s", flush=True)
         if attempt < DEPLOY_ATTEMPTS:
+            time.sleep(RETRY_PAUSE)
+    return False
+
+
+def push_to_github(week):
+    """
+    Commit and push the two data files, and nothing else in the working tree.
+    The site is already live by now, so any failure here is only reported.
+    """
+    files = ["src/data/diesel.json", "src/data/gasoline.json"]
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0",
+           "GIT_SSH_COMMAND": "ssh -o BatchMode=yes -o ConnectTimeout=20"}
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=SCRIPT_DIR, env=env, timeout=GIT_TIMEOUT,
+                              capture_output=True, text=True)
+
+    try:
+        branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+        if branch != "main":
+            print(f"  ! on branch '{branch}', not main; data not pushed", flush=True)
+            return False
+        if git("diff", "--quiet", "HEAD", "--", *files).returncode != 0:
+            r = git("commit", "-m", f"Refresh EIA data to week of {week}", "--", *files)
+            if r.returncode != 0:
+                print(f"  ! commit failed: {(r.stderr or r.stdout).strip()}", flush=True)
+                return False
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f"  ! git failed: {e}", flush=True)
+        return False
+
+    for attempt in range(1, PUSH_ATTEMPTS + 1):
+        try:
+            r = git("push", "origin", "main")
+            if r.returncode == 0:
+                print("  Pushed to GitHub", flush=True)
+                return True
+            print(f"  ! push attempt {attempt} failed: {r.stderr.strip()}", flush=True)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            print(f"  ! push attempt {attempt} failed: {e}", flush=True)
+        if attempt < PUSH_ATTEMPTS:
             time.sleep(RETRY_PAUSE)
     return False
 
@@ -249,6 +292,9 @@ def main():
     print("\n5. Deploying to Vercel...")
     if deploy():
         print(f"\nDone. Site updated at https://www.fsctracker.com")
+        print("\n6. Saving data to GitHub...")
+        if not push_to_github(diesel[-1]["date"]):
+            print("  Site is live, but the new data still needs to be pushed to GitHub.")
     else:
         print(f"\nDeploy failed after {DEPLOY_ATTEMPTS} attempts - check Vercel output above.")
         sys.exit(1)
