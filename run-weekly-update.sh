@@ -4,7 +4,7 @@
 # launchd wakes this every 15 minutes on Tuesdays and Wednesdays, in the Mac's
 # local time zone. The window itself is pinned to US Central here, so travel
 # to another time zone doesn't shift it:
-#   - Tuesday and Wednesday, 9:00-10:00 AM Central, checks at :00/:15/:30/:45.
+#   - Tuesday and Wednesday, 8:30-10:00 AM Central, checks at :00/:15/:30/:45.
 #   - Each check publishes only if EIA has a newer week than the site, so
 #     Wednesday checks are no-ops once Tuesday has picked up the data.
 # launchd gives a minimal PATH, so Homebrew's node/npx must be added explicitly.
@@ -16,8 +16,8 @@ LOG="$HOME/Library/Logs/fsctracker-update.log"
 
 day=$(TZ=America/Chicago date +%u)              # 1=Mon .. 7=Sun
 mins=$((10#$(TZ=America/Chicago date +%H) * 60 + 10#$(TZ=America/Chicago date +%M)))
-if { [ "$day" != 2 ] && [ "$day" != 3 ]; } || [ "$mins" -lt 540 ] || [ "$mins" -gt 600 ]; then
-  exit 0   # outside Tue/Wed 9:00-10:00 Central; exit silently to keep the log readable
+if { [ "$day" != 2 ] && [ "$day" != 3 ]; } || [ "$mins" -lt 510 ] || [ "$mins" -gt 600 ]; then
+  exit 0   # outside Tue/Wed 8:30-10:00 Central; exit silently to keep the log readable
 fi
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S %Z')] $*" >> "$LOG"; }
